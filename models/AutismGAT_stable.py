@@ -32,10 +32,10 @@ torch.manual_seed(seed)
 # 고정 하이퍼파라미터 (요청대로)
 max_epoch   = int(1000)
 hid_dim     = int(12)
-b_size      = int(1)
+b_size      = int(64)
 layer_count = int(3)
 num_heads   = int(4)
-fixed_lr    = float(0.0006)
+fixed_lr    = float(6e-5)
 
 num_gene = int(1)
 precision_degree = [10, 20, 50, 100]

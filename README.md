@@ -350,6 +350,34 @@ model.eval()
 🧩 The provided AutismGAT.pt corresponds to the best-performing model trained on project1,
 allowing direct inference, visualization (e.g., attention score), and downstream analysis without retraining.
 
+🔁 Step 3 — Repeated family-level cross-validation (40 models)
+
+`AutismGAT_stable.py` trains one model on one split. The performance and the consensus network reported in the
+manuscript come from 40 models: a held-out test set (20% of individuals, split by family), four family-level
+training/validation folds of the remaining individuals, and 10 random seeds per fold. Train them with:
+
+```bash
+python models/AutismGAT_family_cv.py                       # all 40 models (4 folds x 10 seeds)
+python models/AutismGAT_family_cv.py --folds 0 --seeds 1   # a single model
+```
+
+The architecture and hyperparameters are the same as in `AutismGAT_stable.py` and are fixed
+(learning rate 6e-5, batch size 64, up to 1,000 epochs, early stopping on validation loss with patience 200).
+The folds are fixed files, so the seed changes only the weight initialization and the batch order.
+
+Fold files expected under `<root>/raw/` (same columns as the single-split variant matrices):
+
+```bash
+orih_v3_bi_fam_trainsp{0,1,2,3}_sc_nca_ct_ent.csv
+orih_v3_bi_fam_valsp{0,1,2,3}_sc_nca_ct_ent.csv
+orih_v3_bi_fam_testsp{0,1,2,3}_sc_nca_ct_ent.csv    # the same held-out test set in every fold
+```
+
+All members of a family are in the same partition. For each model the script writes the best state dict
+(`fam_cv_bestmodel_fold{f}_seed{s}.pt`) and one result row with training, validation and test
+accuracy, AUROC and AUPRC (`family_cv_results_seed{s}_fold{f}.csv`), and prints the mean ± SD across models.
+A finished (fold, seed) pair is skipped, so folds can be run in parallel on separate GPUs.
+
 -----------------------------------------------------------------------------------------------------------
 ### 🔐 Data Availability (MSSNG Controlled Access)
 
